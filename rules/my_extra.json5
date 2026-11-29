@@ -1,0 +1,43 @@
+{
+  // 本地自定义规则层：仅放上游订阅没有覆盖、或上游规则失效需要修正的规则
+  // 构建时会被 tools/build_sub.js 合并进 my_sub_gkd.json5，不会被上游覆盖
+  apps: [
+    {
+      id: 'com.alibaba.ailabs.tg',
+      name: '天猫精灵',
+      groups: [
+        {
+          key: 1,
+          name: '开屏广告',
+          desc: '点跳过（启动页无广告时不会触发）',
+          fastQuery: true,
+          activityIds: ['.splash.WelcomeActivity'],
+          matchTime: 10000,
+          actionMaximum: 3,
+          resetMatch: 'activity',
+          rules: [{ matches: '[text*="跳过"]' }, { matches: '[text*="关闭"]' }],
+        },
+        {
+          key: 2,
+          name: '弹窗关闭-坐标校准(2026.11)',
+          desc: '实测 1080x2400 校准：H5营销弹窗底部×、会员付费页右上×',
+          fastQuery: true,
+          actionMaximum: 1,
+          resetMatch: 'activity',
+          rules: [
+            {
+              activityIds: '.oneservice.cluster.services.h5alert.MarketingPopupWebViewActivity',
+              matches: '[id="android:id/content"]',
+              position: { left: 'width * 0.504', top: 'width * 1.767' },
+            },
+            {
+              activityIds: 'com.alibaba.ailabs.flutter.container.FlutterPaymentActivity',
+              matches: '[id="android:id/content"]',
+              position: { left: 'width * 0.937', top: 'width * 1.193' },
+            },
+          ],
+        },
+      ],
+    },
+  ],
+}
