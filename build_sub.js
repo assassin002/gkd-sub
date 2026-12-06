@@ -160,10 +160,19 @@ async function load(src) {
   apps.length = 0;
   apps.push(...cleanApps);
 
+  // version 用当天日期 YYMMDD；同日重复构建必须递增，否则 GKD 不会拉取
+  let version = Number(new Date().toISOString().slice(2, 10).replace(/-/g, ''));
+  if (fs.existsSync(VER)) {
+    try {
+      const prev = J.parse(fs.readFileSync(VER, 'utf8')).version;
+      if (typeof prev === 'number' && prev >= version) version = prev + 1;
+    } catch (e) { /* 旧文件解析失败则沿用当天日期 */ }
+  }
+
   const out = {
     id: 9527,
     name: '我的GKD订阅',
-    version: Number(new Date().toISOString().slice(2, 10).replace(/-/g, '')),
+    version,
     author: 'self-hosted',
     supportUri: '',
     checkUpdateUrl: CHECK_UPDATE_URL,
